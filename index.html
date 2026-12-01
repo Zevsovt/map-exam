@@ -132,6 +132,42 @@
 
   <script>
     // =========================================================================
+    // 1. СПРАВОЧНИК РАЗДЕЛОВ ПРОГРАММЫ МАП
+    // =========================================================================
+    const CATEGORIES = {
+      1: {
+        id: 1,
+        short: 'Правовые нормы',
+        title: 'Основы правовых норм',
+        desc: 'Общие условия МАП, разрешительная система, лицензирование и допуск, договоры перевозки, трудовое право и налоги.',
+      },
+      2: {
+        id: 2,
+        short: 'Менеджмент',
+        title: 'Менеджмент, маркетинг и финансы',
+        desc: 'Управление персоналом автопредприятия, маркетинг транспортных услуг, финансовый анализ, инвестиции и бизнес-план.',
+      },
+      3: {
+        id: 3,
+        short: 'Техтребования',
+        title: 'Технические требования к транспортным средствам',
+        desc: 'Габариты и осевые нагрузки, выбор и ТО подвижного состава, экологические стандарты ЕВРО и контроль исправности.',
+      },
+      4: {
+        id: 4,
+        short: 'БДД и ЕСТР',
+        title: 'Безопасность дорожного движения и транспортная безопасность',
+        desc: 'Транспортная безопасность, крепление грузов, подбор водителей, режим труда и отдыха (ЕСТР), тахографы и охрана труда.',
+      },
+      5: {
+        id: 5,
+        short: 'Организация МАП',
+        title: 'Особенности организации международных перевозок',
+        desc: 'Рынок МАП, визы, накладная CMR (КДПГ), интермодальные перевозки, ДОПОГ и СПС, пассажирские перевозки, МДП/TIR и страхование.',
+      },
+    };
+
+    // =========================================================================
     // 2. ПОЛНАЯ БАЗА ИЗ 427 ВОПРОСОВ (100% СВЕРКА ПО МЕТОДИЧКЕ 2026)
     // =========================================================================
     const RAW_QUESTIONS = [
@@ -587,6 +623,21 @@
         if (saved) {
           const parsed = JSON.parse(saved);
           store = { ...store, ...parsed };
+          // Валидация сохранённых ID после обновления базы до 427 вопросов
+          store.solvedCorrect = Array.isArray(store.solvedCorrect)
+            ? store.solvedCorrect.filter((id) => QUESTIONS_MAP.has(id))
+            : [];
+          store.mistakes = Array.isArray(store.mistakes)
+            ? store.mistakes.filter((id) => QUESTIONS_MAP.has(id))
+            : [];
+          if (store.marathonState && Array.isArray(store.marathonState.queue)) {
+            store.marathonState.queue = store.marathonState.queue.filter((item) => item && QUESTIONS_MAP.has(item.qId));
+            if (store.marathonState.queue.length === 0) {
+              store.marathonState = null;
+            } else if (store.marathonState.currentIndex >= store.marathonState.queue.length) {
+              store.marathonState.currentIndex = 0;
+            }
+          }
         } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
           store.theme = 'dark';
         }
@@ -815,7 +866,7 @@
                 </div>
                 <h2 class="text-xl font-bold mb-2">Билеты по порядку</h2>
                 <p class="text-slate-500 dark:text-slate-400 text-sm leading-relaxed">
-                  Все 426 вопросов разбиты по порядку на билеты по 20 вопросов или сплошным списком с 1-го по 426-й.
+                  Все 427 вопросов разбиты по порядку на билеты по 20 вопросов или сплошным списком с 1-го по 427-й.
                 </p>
               </div>
               <div class="mt-6 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-sm font-semibold text-blue-600 dark:text-blue-400">
@@ -828,7 +879,7 @@
             <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-amber-500 dark:hover:border-amber-500 rounded-2xl p-6 shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
               <div onclick="${hasSavedMarathon ? 'resumeMarathon()' : 'startMarathon(true)'}" class="cursor-pointer">
                 <div class="flex items-center justify-between mb-4">
-                  <span class="px-3 py-1 rounded-lg bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 text-xs font-bold uppercase tracking-wider">Все 426 вперемешку</span>
+                  <span class="px-3 py-1 rounded-lg bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 text-xs font-bold uppercase tracking-wider">Все 427 вперемешку</span>
                   <svg class="w-7 h-7 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
                   </svg>
@@ -998,10 +1049,10 @@
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <h1 class="text-2xl font-extrabold">Билеты по порядку</h1>
-              <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Выберите билет из 20 вопросов или запустите прохождение всех 426 вопросов подряд</p>
+              <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Выберите билет из 20 вопросов или запустите прохождение всех 427 вопросов подряд</p>
             </div>
             <button onclick="startAllSequential()" class="px-5 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm shadow-sm transition shrink-0">
-              Все 426 вопросов подряд →
+              Все 427 вопросов подряд →
             </button>
           </div>
 
@@ -1077,7 +1128,7 @@
     function startAllSequential() {
       initSession({
         mode: 'sequential',
-        title: 'Все билеты по порядку (1–426)',
+        title: 'Все билеты по порядку (1–427)',
         items: RAW_QUESTIONS.map((q) => ({ qId: q.id, isRetry: false })),
         instantCheck: true,
       });
@@ -1106,7 +1157,7 @@
       }
       initSession({
         mode: 'marathon',
-        title: 'Марафон (все 426 вопросов)',
+        title: 'Марафон (все 427 вопросов)',
         items: store.marathonState.queue,
         results: store.marathonState.results,
         currentIndex: store.marathonState.currentIndex,
@@ -1217,10 +1268,14 @@
       const idx = session.currentIndex;
       const item = session.items[idx];
       const question = QUESTIONS_MAP.get(item.qId);
+      if (!question) {
+        goHome();
+        return;
+      }
       const userRes = session.results[idx]; // undefined или { selectedIdx, isCorrect }
-      const catInfo = CATEGORIES[question.cat];
+      const catInfo = CATEGORIES[question.cat] || { id: question.cat, short: 'Раздел ' + question.cat };
 
-      // Навигационная сетка номеров вопросов
+      // Сетка навигации по номерам вопросов
       let navGridHtml = '';
       for (let i = 0; i < total; i++) {
         const res = session.results[i];
@@ -1743,8 +1798,14 @@
     // 12. ИНИЦИАЛИЗАЦИЯ ПРИ ЗАГРУЗКЕ
     // =========================================================================
     window.addEventListener('DOMContentLoaded', () => {
-      loadStore();
-      renderHome();
+      try {
+        loadStore();
+        renderHome();
+      } catch (err) {
+        console.error('Ошибка инициализации тренажёра, сброс кэша:', err);
+        localStorage.removeItem(STORAGE_KEY);
+        renderHome();
+      }
     });
   </script>
 </body>
